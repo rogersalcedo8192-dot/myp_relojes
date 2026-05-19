@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net: Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Global Security Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    // --- COLLECTION: PROFILES ---
+    match /profiles/{userId} {
+      
+      function isValidProfile(data) {
+        return data.uid is string && data.uid == request.auth.uid 
+          && data.email is string && data.email.size() <= 100
+          && (!('username' in data) || (data.username is string && data.username.size() <= 80))
+          && (!('favorites' in data) || (data.favorites is list && data.favorites.size() <= 50))
+          && (!('lastActive' in data) || data.lastActive is string)
+          && (!('preferences' in data) || data.preferences is map);
+      }
+
+      // Read actions strictly restricted to the user (Private PII)
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      // Create profile is owner-authenticated + checked
+      allow create: if isOwner(userId) && isValidId(userId) && isValidProfile(incoming())
+        && incoming().createdAt == request.time;
+        
+      // Update with strict action-based diffs
+      allow update: if isOwner(userId) && isValidProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().email == existing().email
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorites']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['preferences', 'lastActive']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['username', 'favorites', 'preferences', 'lastActive']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastActive'])
+        );
+        
+      allow delete: if isOwner(userId);
+
+      // --- SUB-COLLECTION: SESSIONS (POMODOROS / LAPS) ---
+      match /sessions/{sessionId} {
+        function isValidSession(data) {
+          return data.id is string && data.id == sessionId
+            && data.durationMinutes is int && data.durationMinutes >= 0 && data.durationMinutes <= 1440
+            && data.completed is bool
+            && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+        }
+
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        
+        allow create: if isOwner(userId) && isValidId(sessionId) && isValidSession(incoming())
+          && incoming().timestamp == request.time; // Anchor to server time
+        
+        allow update: if isOwner(userId) && isValidSession(incoming())
+          && incoming().timestamp == existing().timestamp
+          && incoming().diff(existing()).affectedKeys().hasOnly(['notes']);
+
+        allow delete: if isOwner(userId);
+      }
+
+      // --- SUB-COLLECTION: ALARMS ---
+      match /alarms/{alarmId} {
+        function isValidAlarm(data) {
+          return data.id is string && data.id == alarmId
+            && data.time is string && data.time.size() == 5
+            && data.label is string && data.label.size() <= 100
+            && data.active is bool
+            && (!('color' in data) || (data.color is string && data.color.size() <= 20));
+        }
+
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        
+        allow create: if isOwner(userId) && isValidId(alarmId) && isValidAlarm(incoming());
+        
+        allow update: if isOwner(userId) && isValidAlarm(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['active', 'label', 'time', 'color']);
+          
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

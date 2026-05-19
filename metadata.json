@@ -1,0 +1,6 @@
+{
+  "name": "M&P | Time Architects",
+  "description": "Una aplicación premium de coleccionables de relojes de lujo interactivos con 5 esferas ultra-sofisticadas, retro-reverso, modo Pomodoro, cronómetros y personalización avanzada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

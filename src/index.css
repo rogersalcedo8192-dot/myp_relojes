@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-salmon: #ff9e80;
+  --color-charcoal: #121211;
+  --color-dial-ebony: #1a1a1a;
+  
+  --color-mp-blue: #39A0FF;
+  --color-mp-fuchsia: #FF3FB4;
+  --color-mp-bg: #050816;
+  --color-mp-card: #0B1024;
+  --color-mp-text: #F7F9FF;
+  --color-mp-muted: #A6B0D3;
+
+  --font-sans: "Inter", "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+}
+
+/* Custom 3D Watch Flip Styling */
+.transform-style-3d {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Cyber Terminal Scanning lines grid overlay */
+.bg-scanlines {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+}
+
+/* Engineering Technical Blueprint grid */
+.bg-blueprint-grid {
+  background-size: 20px 20px;
+  background-image: 
+    linear-gradient(to right, rgba(57, 160, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(57, 160, 255, 0.08) 1px, transparent 1px);
+}
+
+/* Premium radial sunbrush gloss effect */
+.shadow-glow {
+  box-shadow: 0 0 15px currentColor;
+}
+
+.shadow-glow-blue {
+  box-shadow: 0 0 20px rgba(57, 160, 255, 0.35);
+}
+
+.shadow-glow-fuchsia {
+  box-shadow: 0 0 20px rgba(255, 63, 180, 0.28);
+}
+
+/* Smooth custom sleek scrollbar for logbook and timers */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: rgba(11, 16, 36, 0.5);
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(57, 160, 255, 0.3);
+  border-radius: 99px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 63, 180, 0.5);
+}
+
+/* Elegant slow rotation animating engines */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 35s linear infinite;
+}
+
+/* Base custom font mappings for a luxurious architectural feeling */
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: #050816;
+  color: #F7F9FF;
+}

@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "UserProfile",
+      "description": "User profile containing identity metadata, preferences, and favorites.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID matching Firebase Authentication UID." },
+        "email": { "type": "string", "format": "email", "description": "Email address of the collector." },
+        "username": { "type": "string", "description": "Public collector moniker/nickname." },
+        "favorites": { "type": "array", "description": "List of favorite luxury dial layouts." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account registration timestamp." },
+        "lastActive": { "type": "string", "format": "date-time", "description": "The last sync / active session timestamp recorded." },
+        "preferences": { "type": "object", "description": "User custom presets conforming to clock layout options." }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PomodoroSessionLog": {
+      "title": "PomodoroSessionLog",
+      "description": "Record of completed session focus times.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Session UUID." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Completion timestamp." },
+        "durationMinutes": { "type": "integer", "description": "Duration in minutes." },
+        "completed": { "type": "boolean", "description": "Completion flag status." },
+        "notes": { "type": "string", "description": "Collector notes for the focus session." }
+      },
+      "required": ["id", "timestamp", "durationMinutes", "completed"]
+    },
+    "Alarm": {
+      "title": "Alarm",
+      "description": "A customized clock alarm configured by the user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Alarm UUID." },
+        "time": { "type": "string", "description": "HH:MM format trigger time." },
+        "label": { "type": "string", "description": "Custom text notes/title." },
+        "active": { "type": "boolean", "description": "Toggle active state flag." },
+        "color": { "type": "string", "description": "Color theme hue accent hex." }
+      },
+      "required": ["id", "time", "label", "active"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": "Profile",
+      "description": "Primary user profiles indexing user setup preferences."
+    },
+    "/profiles/{userId}/sessions/{sessionId}": {
+      "schema": "PomodoroSessionLog",
+      "description": "Sub-collection of work and split stopwatch lap focus times nested under owner."
+    },
+    "/profiles/{userId}/alarms/{alarmId}": {
+      "schema": "Alarm",
+      "description": "User specific custom mechanical alerts."
+    }
+  }
+}

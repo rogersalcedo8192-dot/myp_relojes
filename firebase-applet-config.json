@@ -1,0 +1,9 @@
+{
+  "apiKey": "mock_api_key_placeholder_mp_clock_atelier",
+  "authDomain": "react-example.firebaseapp.com",
+  "projectId": "react-example",
+  "storageBucket": "react-example.appspot.com",
+  "messagingSenderId": "000000000000",
+  "appId": "1:000000000000:web:000000000000",
+  "firestoreDatabaseId": "(default)"
+}
