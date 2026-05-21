@@ -13,7 +13,8 @@ import {
   UserProfile,
   PomodoroSession,
   Alarm,
-  WorldTimezone
+  WorldTimezone,
+  ClockLayoutId
 } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import { 
@@ -35,8 +36,8 @@ import { isRealFirebase, auth, db, handleFirestoreError, OperationType } from '.
 
 interface ClockContextType {
   // Navigation & Config
-  activeLayout: 'salmon' | 'cyber' | 'minimal' | 'blueprint' | 'liquid';
-  setActiveLayout: (layout: 'salmon' | 'cyber' | 'minimal' | 'blueprint' | 'liquid') => void;
+  activeLayout: ClockLayoutId;
+  setActiveLayout: (layout: ClockLayoutId) => void;
   preferences: UserPreferences;
   updatePreferences: (prefs: Partial<UserPreferences>) => void;
   
@@ -153,7 +154,7 @@ const DEFAULT_ALARMS: Alarm[] = [
 
 export const ClockProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Navigation / Customisation State
-  const [activeLayout, setActiveLayout] = useState<'salmon' | 'cyber' | 'minimal' | 'blueprint' | 'liquid'>('salmon');
+  const [activeLayout, setActiveLayout] = useState<ClockLayoutId>('salmon');
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFS);
   const [cloudSyncing, setCloudSyncing] = useState<boolean>(false);
 

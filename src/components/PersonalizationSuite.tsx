@@ -5,7 +5,8 @@
 
 import React from 'react';
 import { useClock } from '../context/ClockContext';
-import { ClockDirection } from '../types';
+import { ClockDirection, ClockLayoutId } from '../types';
+import { clockLayouts, isPremiumClockLayout } from '../layoutRegistry';
 import { 
   Palette, 
   Sparkles, 
@@ -26,7 +27,7 @@ export default function PersonalizationSuite() {
   const { preferences, updatePreferences, activeLayout, setActiveLayout, isPremium } = useClock();
 
   const [isUpgradeOpen, setIsUpgradeOpen] = React.useState(false);
-  const [triggeredLayout, setTriggeredLayout] = React.useState<'cyber' | 'blueprint' | 'liquid' | ''>('');
+  const [triggeredLayout, setTriggeredLayout] = React.useState<ClockLayoutId | ''>('');
 
   const {
     displayType = 'analog',
@@ -125,25 +126,18 @@ export default function PersonalizationSuite() {
           <Layers className="w-3.5 h-3.5 text-mp-blue" />
           <span>Diseño de Calibre (Plantilla)</span>
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5">
-          {[
-            { id: 'salmon', label: 'Grandmaster' },
-            { id: 'cyber', label: 'Neon Matrix', premium: true },
-            { id: 'minimal', label: 'Orbit Min' },
-            { id: 'blueprint', label: 'Blueprint', premium: true },
-            { id: 'liquid', label: 'Grav Fluid', premium: true }
-          ].map((themeItem) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-1.5">
+          {clockLayouts.map((themeItem) => (
             <button
               key={themeItem.id}
               onClick={() => {
-                const premiumLayouts = ['cyber', 'blueprint', 'liquid'];
-                if (premiumLayouts.includes(themeItem.id) && !isPremium) {
-                  setTriggeredLayout(themeItem.id as any);
+                if (isPremiumClockLayout(themeItem.id) && !isPremium) {
+                  setTriggeredLayout(themeItem.id);
                   setIsUpgradeOpen(true);
                   audioEngine.playCaseFlip();
                   return;
                 }
-                setActiveLayout(themeItem.id as any);
+                setActiveLayout(themeItem.id);
                 handleUpdatePreference({ theme: themeItem.id });
               }}
               className={`py-2 px-1 rounded-lg text-[9px] font-bold uppercase transition-all tracking-wider text-center cursor-pointer border relative flex flex-col items-center justify-center gap-0.5 ${
@@ -152,7 +146,7 @@ export default function PersonalizationSuite() {
                   : 'border-mp-blue/10 text-mp-muted hover:text-white bg-mp-bg/40'
               }`}
             >
-              <span>{themeItem.label}</span>
+              <span>{themeItem.shortLabel}</span>
               {themeItem.premium && !isPremium && (
                 <span className="text-[6.5px] bg-[#FF3FB4]/25 border border-[#FF3FB4]/35 text-[#FF3FB4] px-1 py-0.5 rounded leading-none flex items-center tracking-tight font-black uppercase">
                   <Crown className="w-1.5 h-1.5 mr-0.5" />

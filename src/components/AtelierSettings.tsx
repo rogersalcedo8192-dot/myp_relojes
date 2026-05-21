@@ -7,6 +7,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useClock } from '../context/ClockContext';
+import { ClockLayoutId } from '../types';
+import { clockLayouts, isPremiumClockLayout } from '../layoutRegistry';
 import { 
   Maximize, 
   Minimize, 
@@ -29,6 +31,7 @@ import {
   Crown
 } from 'lucide-react';
 import { audioEngine } from '../utils/AudioEngine';
+import MPLogo from './MPLogo';
 import PremiumCheckoutModal from './PremiumCheckoutModal';
 
 interface AtelierSettingsProps {
@@ -57,7 +60,7 @@ export default function AtelierSettings({ isOpen, onClose }: AtelierSettingsProp
   const [errorMsg, setErrorMsg] = useState('');
   const [lastActiveTimeStr, setLastActiveTimeStr] = useState<string>('---');
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
-  const [triggeredLayout, setTriggeredLayout] = useState<'cyber' | 'blueprint' | 'liquid' | ''>('');
+  const [triggeredLayout, setTriggeredLayout] = useState<ClockLayoutId | ''>('');
 
   const currentLang = (preferences.language === 'en') ? 'en' : 'es';
 
@@ -204,9 +207,7 @@ export default function AtelierSettings({ isOpen, onClose }: AtelierSettingsProp
         {/* 1. Header Area with Brand Tagline */}
         <div className="flex items-start justify-between border-b border-mp-blue/15 pb-4 mb-6">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-mp-blue to-mp-fuchsia flex items-center justify-center font-black text-white shadow-glow-blue select-none">
-              M&P
-            </div>
+            <MPLogo className="w-12 h-12 shrink-0" />
             <div>
               <h2 className="text-sm font-black text-white tracking-[0.2em] uppercase">
                 {currentTranslations.atelierSettings}
@@ -298,25 +299,18 @@ export default function AtelierSettings({ isOpen, onClose }: AtelierSettingsProp
                 {currentTranslations.currentTheme}
               </label>
               <div className="grid grid-cols-1 gap-1.5">
-                {[
-                  { id: 'salmon', label: currentTranslations.layoutSalmon },
-                  { id: 'cyber', label: currentTranslations.layoutCyber, premium: true },
-                  { id: 'minimal', label: currentTranslations.layoutMinimal },
-                  { id: 'blueprint', label: currentTranslations.layoutBlueprint, premium: true },
-                  { id: 'liquid', label: currentTranslations.layoutLiquid, premium: true }
-                ].map((item) => (
+                {clockLayouts.map((item) => (
                   <button
                     key={item.id}
                     id={`theme-select-${item.id}-btn`}
                     onClick={() => {
-                      const premiumLayouts = ['cyber', 'blueprint', 'liquid'];
-                      if (premiumLayouts.includes(item.id) && !isPremium) {
-                        setTriggeredLayout(item.id as any);
+                      if (isPremiumClockLayout(item.id) && !isPremium) {
+                        setTriggeredLayout(item.id);
                         setIsUpgradeOpen(true);
                         audioEngine.playCaseFlip();
                         return;
                       }
-                      setActiveLayout(item.id as any);
+                      setActiveLayout(item.id);
                       audioEngine.playCaseFlip();
                     }}
                     className={`w-full py-2 px-3 rounded-lg text-left text-[10px] uppercase font-bold border transition-all cursor-pointer flex items-center justify-between ${
@@ -326,7 +320,7 @@ export default function AtelierSettings({ isOpen, onClose }: AtelierSettingsProp
                     }`}
                   >
                     <span className="flex items-center space-x-1.5">
-                      <span>{item.label}</span>
+                      <span>{item.settingsLabel[currentLang]}</span>
                       {item.premium && !isPremium && (
                         <span className="text-[7.5px] bg-[#FF3FB4]/15 border border-[#FF3FB4]/35 px-1.5 py-0.5 rounded text-[#FF3FB4] uppercase tracking-wider font-extrabold flex items-center gap-0.5">
                           <Crown className="w-2.5 h-2.5 text-[#FF3FB4]" />

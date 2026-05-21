@@ -5,7 +5,8 @@
 
 import React, { useState } from 'react';
 import { useClock } from '../context/ClockContext';
-import { ClockDirection, ClockMode } from '../types';
+import { ClockDirection, ClockLayoutId, ClockMode } from '../types';
+import { clockLayouts, isPremiumClockLayout, renderClockLayout } from '../layoutRegistry';
 import { audioEngine } from '../utils/AudioEngine';
 import { 
   Minimize, 
@@ -28,12 +29,6 @@ import {
   Crown
 } from 'lucide-react';
 
-// Import All Layout template components for rendering
-import GrandmasterSteel from './layouts/GrandmasterSteel';
-import NeonMatrix from './layouts/NeonMatrix';
-import MinimalistOrbit from './layouts/MinimalistOrbit';
-import BlueprintEngineer from './layouts/BlueprintEngineer';
-import GravityLiquid from './layouts/GravityLiquid';
 import DigitalModern from './layouts/DigitalModern';
 import HourglassCanvas from './HourglassCanvas';
 import PremiumCheckoutModal from './PremiumCheckoutModal';
@@ -82,7 +77,7 @@ export default function FullscreenTheater({ onClose }: FullscreenTheaterProps) {
   // Floating controls overlay hover active indicator
   const [controlsHovered, setControlsHovered] = useState(false);
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
-  const [triggeredLayout, setTriggeredLayout] = useState<'cyber' | 'blueprint' | 'liquid' | ''>('');
+  const [triggeredLayout, setTriggeredLayout] = useState<ClockLayoutId | ''>('');
 
   // 1. Compute hourglass percent and active indicators just like in main component
   const activeZone = worldTimezones.find(tz => tz.id === activeWorldTimezoneId) || worldTimezones[0];
@@ -111,10 +106,9 @@ export default function FullscreenTheater({ onClose }: FullscreenTheaterProps) {
     audioEngine.playCaseFlip();
   };
 
-  const handleSelectLayout = (layout: 'salmon' | 'cyber' | 'minimal' | 'blueprint' | 'liquid') => {
-    const premiumLayouts = ['cyber', 'blueprint', 'liquid'];
-    if (premiumLayouts.includes(layout) && !isPremium) {
-      setTriggeredLayout(layout as any);
+  const handleSelectLayout = (layout: ClockLayoutId) => {
+    if (isPremiumClockLayout(layout) && !isPremium) {
+      setTriggeredLayout(layout);
       setIsUpgradeOpen(true);
       audioEngine.playCaseFlip();
       return;
@@ -231,13 +225,7 @@ export default function FullscreenTheater({ onClose }: FullscreenTheaterProps) {
               </span>
             </div>
           ) : (
-            <>
-              {activeLayout === 'salmon' && <GrandmasterSteel />}
-              {activeLayout === 'cyber' && <NeonMatrix />}
-              {activeLayout === 'minimal' && <MinimalistOrbit />}
-              {activeLayout === 'blueprint' && <BlueprintEngineer />}
-              {activeLayout === 'liquid' && <GravityLiquid />}
-            </>
+            renderClockLayout(activeLayout)
           )}
         </div>
 
@@ -361,26 +349,20 @@ export default function FullscreenTheater({ onClose }: FullscreenTheaterProps) {
               <span className="text-[8px] font-black text-mp-fuchsia uppercase tracking-widest block">
                 ✦ Las Plantillas de Calibre
               </span>
-              <div className="grid grid-cols-5 gap-1.5">
-            {[
-              { id: 'salmon', label: 'Grandm.' },
-              { id: 'cyber', label: 'Neon', premium: true },
-              { id: 'minimal', label: 'Orbit' },
-              { id: 'blueprint', label: 'Bluepr.', premium: true },
-              { id: 'liquid', label: 'Fluid', premium: true }
-            ].map((item) => {
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(54px,1fr))] gap-1.5">
+            {clockLayouts.map((item) => {
               const isActive = activeLayout === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => handleSelectLayout(item.id as any)}
+                  onClick={() => handleSelectLayout(item.id)}
                   className={`py-2 px-0.5 text-[8.5px] rounded-lg font-bold uppercase transition-all tracking-tight text-center cursor-pointer border relative flex flex-col items-center justify-center ${
                     isActive
                       ? 'bg-gradient-to-r from-[#FF3FB4]/30 to-mp-blue/30 border-mp-fuchsia font-extrabold text-white scale-102'
                       : 'border-white/5 text-zinc-400 hover:text-white bg-black/30'
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span>{item.theaterLabel}</span>
                   {item.premium && !isPremium && (
                     <Crown className="w-2.5 h-2.5 text-[#FF3FB4] absolute -top-1.5 -right-1.5 bg-black rounded-full p-0.5 border border-[#FF3FB4]/30 animate-pulse" />
                   )}

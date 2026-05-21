@@ -6,13 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { ClockProvider, useClock } from './context/ClockContext';
 import { ClockDirection } from './types';
-
-// Layouts importing
-import GrandmasterSteel from './components/layouts/GrandmasterSteel';
-import NeonMatrix from './components/layouts/NeonMatrix';
-import MinimalistOrbit from './components/layouts/MinimalistOrbit';
-import BlueprintEngineer from './components/layouts/BlueprintEngineer';
-import GravityLiquid from './components/layouts/GravityLiquid';
+import { getClockLayout, renderClockLayout } from './layoutRegistry';
 import DigitalModern from './components/layouts/DigitalModern';
 
 // Custom Modules importing
@@ -85,51 +79,7 @@ function ClockDashboard() {
   // Custom Screen states
   const [activeTab, setActiveTab] = useState<'watch' | 'personalize' | 'command' | 'logs'>('watch');
 
-  // Swiss collector references
-  const layoutSpecs = {
-    salmon: {
-      name: "The Grandmaster Steel",
-      reference: "Ref. 5270P-04",
-      casing: "Acero Pulido 316L y platino macizo con diamante incrustado",
-      crystal: "Cristal de Zafiro abombado con doble tratamiento antirreflejante",
-      calibre: "Calibre CH 29-535 PS Q, carga manual con rueda de pilares",
-      details: "Inspirado en la alta relojería clásica genevesa con esfera color salmón de lujo o ébano profundo. Una pieza distinguida con el más alto nivel de pulido manual."
-    },
-    cyber: {
-      name: "Neon Matrix (Cyberpunk)",
-      reference: "Ref. XB-2099",
-      casing: "Titanio forjado al carbono con recubrimiento DLC negro profundo",
-      crystal: "Polímero de Zafiro reforzado con rejilla holográfica integrada",
-      calibre: "Intel-T1000 de oscilación atómica con acoplamiento reversivo",
-      details: "Código digital en cascada neón verde-fucsia en terminal de comando. Al encender el temporizador Pomodoro, todo el flujo de código transmuta su tono a rojo láser alertando sincronización de enfoque."
-    },
-    minimal: {
-      name: "The Minimalist Orbit",
-      reference: "Ref. ORB-01M",
-      casing: "Aluminio aeroespacial anodizado mate con pulido de arena fina",
-      crystal: "Vidrio templado con reducción de refracción espectral",
-      calibre: "E_Dial-600 sin manecillas físicas, bobinas magnéticas flotantes",
-      details: "Sin números ni índices. Tres órbitas luminosas concéntricas de escala decreciente se van completando con el paso del tiempo. En modo contador, las órbitas se drenan hacia atrás en una sutil cuenta regresiva."
-    },
-    blueprint: {
-      name: "Blueprint Engineer",
-      reference: "Ref. ENG-408",
-      casing: "Acero cepillado con marcas de corte industrial grabado por láser",
-      crystal: "Cristal acrílico pulido de alta transparencia y cero aumento",
-      calibre: "Calibre de engranajes transparentes auto-ensamblados interactivos",
-      details: "Fondo técnico azul cianótipo texturizado con líneas de cotas industriales y engranajes mecánicos blancos dentados entrelazados en tiempo real. Al invertir el giro del motor, la tracción mecánica trabaja al revés."
-    },
-    liquid: {
-      name: "Gravity Liquid Capsule",
-      reference: "Ref. HG-800",
-      casing: "Cápsula de Vidrio Borosilicato reforzado y base de fibra de carbono",
-      crystal: "Contenedor hermético sellado al vacío hidrofóbico",
-      calibre: "Hg-Fluid 4.0 con imanes dipolares en suspensión",
-      details: "Las manecillas convencionales se sustituyen por gotas esféricas de mercurio líquido de color oro y fucsia. Mueve tu ratón sobre el vidrio para simular inclinación de gravedad y agitar las gotas antes de realinearse."
-    }
-  };
-
-  const currentSpec = layoutSpecs[activeLayout] || layoutSpecs.salmon;
+  const currentSpec = getClockLayout(activeLayout).spec;
 
   // Manual trigger for first-tick Web Audio support
   const handleStartAudio = () => {
@@ -366,13 +316,7 @@ function ClockDashboard() {
                 {preferences?.displayType === 'digital' ? (
                   <DigitalModern />
                 ) : (
-                  <>
-                    {activeLayout === 'salmon' && <GrandmasterSteel />}
-                    {activeLayout === 'cyber' && <NeonMatrix />}
-                    {activeLayout === 'minimal' && <MinimalistOrbit />}
-                    {activeLayout === 'blueprint' && <BlueprintEngineer />}
-                    {activeLayout === 'liquid' && <GravityLiquid />}
-                  </>
+                  renderClockLayout(activeLayout)
                 )}
               </div>
             </div>
@@ -401,11 +345,7 @@ function ClockDashboard() {
                   <DigitalModern />
                 ) : (
                   <div className="transform scale-90">
-                    {activeLayout === 'salmon' && <GrandmasterSteel />}
-                    {activeLayout === 'cyber' && <NeonMatrix />}
-                    {activeLayout === 'minimal' && <MinimalistOrbit />}
-                    {activeLayout === 'blueprint' && <BlueprintEngineer />}
-                    {activeLayout === 'liquid' && <GravityLiquid />}
+                    {renderClockLayout(activeLayout)}
                   </div>
                 )}
               </div>

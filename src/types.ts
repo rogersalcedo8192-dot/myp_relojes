@@ -21,6 +21,8 @@ export enum PomodoroPhase {
   BREAK = 'break',
 }
 
+export type ClockLayoutId = string;
+
 export interface LapTime {
   lapNumber: number;
   timeMs: number;
@@ -46,7 +48,7 @@ export interface WorldTimezone {
 }
 
 export interface UserPreferences {
-  theme: 'salmon' | 'ebony' | 'cyber' | 'minimal' | 'blueprint' | 'liquid';
+  theme: ClockLayoutId | 'ebony';
   direction: ClockDirection;
   soundEnabled: boolean;
   soundVolume: number; // 0.0 to 1.0

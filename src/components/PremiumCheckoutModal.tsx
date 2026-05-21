@@ -5,6 +5,8 @@
 
 import React, { useState } from 'react';
 import { useClock } from '../context/ClockContext';
+import { ClockLayoutId } from '../types';
+import { clockLayouts, getClockLayout } from '../layoutRegistry';
 import { audioEngine } from '../utils/AudioEngine';
 import { 
   Sparkles, 
@@ -25,11 +27,12 @@ import {
 interface PremiumCheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
-  triggeredByLayoutId?: 'cyber' | 'blueprint' | 'liquid' | '';
+  triggeredByLayoutId?: ClockLayoutId | '';
 }
 
 export default function PremiumCheckoutModal({ isOpen, onClose, triggeredByLayoutId = '' }: PremiumCheckoutModalProps) {
   const { isPremium, setPremium, preferences } = useClock();
+  const premiumLayoutNames = clockLayouts.filter((layout) => layout.premium).map((layout) => layout.name);
 
   // Selected subscription tier
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'yearly'>('yearly');
@@ -205,7 +208,7 @@ export default function PremiumCheckoutModal({ isOpen, onClose, triggeredByLayou
 
                   {triggeredByLayoutId && (
                     <div className="p-3.5 bg-mp-fuchsia/10 border border-[#FF3FB4]/35 rounded-xl text-[10.5px] leading-relaxed text-[#FF3FB4]">
-                      💡 El diseño de reloj que seleccionaste requiere el pase de manufactura premium. 
+                      El diseno {getClockLayout(triggeredByLayoutId).name} requiere el pase de manufactura premium.
                     </div>
                   )}
 
@@ -215,9 +218,9 @@ export default function PremiumCheckoutModal({ isOpen, onClose, triggeredByLayou
                         <Layers className="w-4 h-4 text-mp-blue" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-white uppercase tracking-wider">3 Esferas de Lujo Adicionales</h4>
+                        <h4 className="text-xs font-bold text-white uppercase tracking-wider">{premiumLayoutNames.length} Esferas de Lujo Adicionales</h4>
                         <p className="text-[10px] text-zinc-400 font-sans mt-0.5 leading-relaxed">
-                          La fluidez de <b>Liquid Capsule</b>, la estridencia de <b>Neon Matrix</b> o el rigor milimétrico de <b>Blueprint Engineer</b>.
+                          {premiumLayoutNames.join(', ')}.
                         </p>
                       </div>
                     </div>

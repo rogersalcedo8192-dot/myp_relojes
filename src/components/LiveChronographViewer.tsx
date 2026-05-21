@@ -6,7 +6,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useClock } from '../context/ClockContext';
 import { ClockDirection, ClockMode, Alarm, WorldTimezone } from '../types';
+import { clockLayouts, isPremiumClockLayout } from '../layoutRegistry';
 import HourglassCanvas from './HourglassCanvas';
+import PremiumCheckoutModal from './PremiumCheckoutModal';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -21,7 +23,8 @@ import {
   Sliders, 
   Flame,
   LayoutGrid,
-  Info
+  Info,
+  Crown
 } from 'lucide-react';
 import { audioEngine } from '../utils/AudioEngine';
 
@@ -31,6 +34,7 @@ const getLocalDateForOffset = (d: Date, offsetHours: number): Date => {
 };
 
 export default function LiveChronographViewer() {
+  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const {
     activeLayout,
     setActiveLayout,
@@ -79,16 +83,9 @@ export default function LiveChronographViewer() {
     isPremium
   } = useClock();
 
-  // Carousel Swiper themes listed
-  const themesList: Array<{ id: typeof activeLayout; name: string; subtitle: string; bg: string }> = [
-    { id: 'salmon', name: 'Grandmaster Steel', subtitle: 'Ref. 5270P • Genève Classic Salmon', bg: 'from-stone-900 to-amber-950/20' },
-    { id: 'cyber', name: 'Neon Matrix', subtitle: 'Ref. XB-2099 • Cyberpunk Carbon Spectrum', bg: 'from-stone-950 to-purple-950/30' },
-    { id: 'minimal', name: 'Minimalist Orbit', subtitle: 'Ref. ORB-01M • Aerospace Soft Platinum', bg: 'from-zinc-950 to-emerald-950/20' },
-    { id: 'blueprint', name: 'Blueprint Engineer', subtitle: 'Ref. ENG-408 • Technical Blueprint Cyan', bg: 'from-[#030d22] to-[#041a44]/50' },
-    { id: 'liquid', name: 'Gravity Liquid', subtitle: 'Ref. HG-800 • Borosilicate Gold Mercury', bg: 'from-neutral-950 to-rose-950/20' }
-  ];
+  const themesList = clockLayouts;
 
-  const currentThemeIdx = themesList.findIndex(t => t.id === activeLayout);
+  const currentThemeIdx = Math.max(0, clockLayouts.findIndex(t => t.id === activeLayout));
 
   // Swipe gesture hooks
   const [touchStartX, setTouchStartX] = useState(0);
@@ -111,75 +108,15 @@ export default function LiveChronographViewer() {
   const handleNextTheme = () => {
     const nextIdx = (currentThemeIdx + 1) % themesList.length;
     setActiveLayout(themesList[nextIdx].id);
-    const mockPrefs = getPresetForLayout(themesList[nextIdx].id);
-    updatePreferences(mockPrefs);
+    updatePreferences(themesList[nextIdx].preset);
     audioEngine.playCaseFlip();
   };
 
   const handlePrevTheme = () => {
     const prevIdx = (currentThemeIdx - 1 + themesList.length) % themesList.length;
     setActiveLayout(themesList[prevIdx].id);
-    const mockPrefs = getPresetForLayout(themesList[prevIdx].id);
-    updatePreferences(mockPrefs);
+    updatePreferences(themesList[prevIdx].preset);
     audioEngine.playCaseFlip();
-  };
-
-  // Helper presets for layouts
-  const getPresetForLayout = (layoutId: string): Partial<typeof preferences> => {
-    switch (layoutId) {
-      case 'salmon':
-        return {
-          accentColor: '#FF7F50', // coral/salmon
-          backlightColor: '#39A0FF',
-          metalFinish: 'brushed-steel',
-          ringShape: 'cushion-octagonal',
-          handStyle: 'vintage-spade',
-          dialNumbersType: 'roman',
-          customNotesText: 'CHRONOMETRE GENEVE CERTIFIED'
-        };
-      case 'cyber':
-        return {
-          accentColor: '#FF3FB4', // fuchsia
-          backlightColor: '#00FFA3', // neon green
-          metalFinish: 'forged-carbon',
-          ringShape: 'gear',
-          handStyle: 'cyber-laser',
-          dialNumbersType: 'arabic',
-          customNotesText: 'NEON MATRIX COAXIAL ESC'
-        };
-      case 'minimal':
-        return {
-          accentColor: '#00FFA3',
-          backlightColor: '#39A0FF',
-          metalFinish: 'rose-gold',
-          ringShape: 'circular',
-          handStyle: 'minimal-dashed',
-          dialNumbersType: 'minimal-dots',
-          customNotesText: 'ORBIT SLATE MINIMAL'
-        };
-      case 'blueprint':
-        return {
-          accentColor: '#3080FF',
-          backlightColor: '#FF3FB4',
-          metalFinish: 'neon-circuit',
-          ringShape: 'cockpit-square',
-          handStyle: 'sabres-modern',
-          dialNumbersType: 'arabic',
-          customNotesText: 'CYANOTYPE MASTER PLAN v3'
-        };
-      case 'liquid':
-        return {
-          accentColor: '#F59E0B',
-          backlightColor: '#EF4444',
-          metalFinish: 'forged-carbon',
-          ringShape: 'circular',
-          handStyle: 'sabres-modern',
-          dialNumbersType: 'minimal-dots',
-          customNotesText: 'LIQUID GRAVITY HG WATERFALL'
-        };
-      default:
-        return {};
-    }
   };
 
   // WORLD CLOCK variables
@@ -321,7 +258,7 @@ export default function LiveChronographViewer() {
             className={`w-full bg-gradient-to-br ${themesList[currentThemeIdx].bg} border border-mp-blue/20 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center text-center shadow-2xl relative select-none overflow-hidden transition-all duration-700 min-h-[460px]`}
           >
             {/* Glass Lock Overlay for Premium Themes */}
-            {!isPremium && ['cyber', 'blueprint', 'liquid'].includes(activeLayout) && (
+            {!isPremium && isPremiumClockLayout(activeLayout) && (
               <div className="absolute inset-0 bg-black/80 backdrop-blur-[7px] rounded-3xl z-30 flex flex-col items-center justify-center p-6 space-y-4 animate-fadeIn">
                 <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#FF3FB4] to-[#8F5CFF] flex items-center justify-center border border-[#FF3FB4]/50 shadow-[0_0_25px_rgba(255,63,180,0.45)] animate-pulse">
                   <Crown className="w-7 h-7 text-white" />
@@ -358,14 +295,14 @@ export default function LiveChronographViewer() {
             <button 
               id="carousel-prev" 
               onClick={handlePrevTheme}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/80 border border-white/10 flex items-center justify-center hover:scale-105 active:scale-95 text-mp-text transition-all z-20 cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/80 border border-white/10 flex items-center justify-center hover:scale-105 active:scale-95 text-mp-text transition-all z-40 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button 
               id="carousel-next" 
               onClick={handleNextTheme}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/80 border border-white/10 flex items-center justify-center hover:scale-105 active:scale-95 text-mp-text transition-all z-20 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/80 border border-white/10 flex items-center justify-center hover:scale-105 active:scale-95 text-mp-text transition-all z-40 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -1255,7 +1192,7 @@ export default function LiveChronographViewer() {
       <PremiumCheckoutModal 
         isOpen={isUpgradeOpen} 
         onClose={() => setIsUpgradeOpen(false)} 
-        triggeredByLayoutId={['cyber', 'blueprint', 'liquid'].includes(activeLayout) ? activeLayout as any : ''} 
+        triggeredByLayoutId={isPremiumClockLayout(activeLayout) ? activeLayout : ''} 
       />
     </div>
   );
